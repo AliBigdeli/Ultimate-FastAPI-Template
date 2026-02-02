@@ -6,7 +6,6 @@ alembic
 psycopg2-binary
 passlib
 pyjwt
-python-jose
 fastapi-cache2
 fastapi-mail[httpx]
 sentry-sdk[fastapi]
