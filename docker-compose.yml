@@ -1,0 +1,70 @@
+
+services:
+  postgresdb:
+    container_name: postgresdb
+    image: postgres:15-alpine
+    volumes:      
+      - ./postgresdb/data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - DB_VENDOR=postgres
+    restart: always
+  
+  # mongodb:
+  #   image: mongo:latest
+  #   expose:
+  #     - '27017'
+  #   ports:
+  #     - '27017:27017'
+  #   volumes:
+  #     - ./mongodb/data:/data/db
+  #     - ./mongodb/config:/data/configdb
+  #   environment:
+  #     - MONGO_INITDB_DATABASE=mongo
+  #     - MONGO_INITDB_ROOT_USERNAME=mongo
+  #     - MONGO_INITDB_ROOT_PASSWORD=mongo
+  #   restart: unless-stopped
+
+
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    restart: always
+    ports:
+      # Change the number before : to the port the web interface should be accessible on
+      - '5000:80'
+      # Change the number before : to the port the SMTP server should be accessible on
+      - '25:25'
+      # Change the number before : to the port the IMAP server should be accessible on
+      - '143:143'
+    volumes:
+      # This is where smtp4dev stores the database..
+        - smtp4dev-data:/smtp4dev
+
+
+  backend:
+    build: 
+      context: .
+      dockerfile: ./dockerfiles/dev/Dockerfile
+    container_name: backend
+    # command: sh -c "fastapi dev --host 0.0.0.0 --port 8000"
+    command: sh -c "uvicorn main:app --reload --timeout-graceful-shutdown 0 --host 0.0.0.0 --port 8000"
+    volumes:
+      - ./core:/usr/src/core
+ 
+    ports:
+      - "8000:8000"
+    environment:
+      SQLALCHEMY_DATABASE_URL: postgresql://postgres:postgres@postgresdb:5432/postgres
+    restart: always
+
+    depends_on:
+      - postgresdb
+      # - mongodb
+
+
+volumes:
+  smtp4dev-data:

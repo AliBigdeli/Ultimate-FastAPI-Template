@@ -1,0 +1,12 @@
+fastapi[all]==0.115.8
+sqlalchemy
+pydantic
+bcrypt<=4.0.1
+alembic
+psycopg2-binary
+passlib
+pyjwt
+python-jose
+fastapi-cache2
+fastapi-mail[httpx]
+sentry-sdk[fastapi]
