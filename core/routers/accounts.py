@@ -21,9 +21,10 @@ from core.config import settings
 from core.email_util import send_templated_email
 from messages.auth import Messages
 from auth.jwt_cookie_auth import get_authenticated_user
-
 import secrets
 import uuid
+from i18n.translator import _
+
 
 router = APIRouter(
     prefix="/accounts/api/v1",
@@ -66,7 +67,7 @@ async def login(request: LoginRequestSchema, db: Session = Depends(get_db)):
     if not user_obj or not user_obj.verify_password(request.password):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=Messages.invalid_credentials,
+            detail=_(Messages.invalid_credentials),
         )
 
     access_token = generate_access_token(str(user_obj.id))
@@ -77,7 +78,7 @@ async def login(request: LoginRequestSchema, db: Session = Depends(get_db)):
         "user_id": user_obj.id,
         "email": user_obj.email,
         "type": user_obj.type,
-        "detail": Messages.logged_in_successfully
+        "detail":  Messages.logged_in_successfully
     }, status_code=status.HTTP_200_OK)
 
     # Set the tokens in the cookies

@@ -15,6 +15,7 @@ from utils.exceptions import (
 )
 from core.config import settings
 from routers import routers_list
+from i18n.middleware import LanguageMiddleware
 
 # sentry configs
 import sentry_sdk
@@ -57,6 +58,9 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+# Add language middleware to handle language preference
+app.add_middleware(LanguageMiddleware)
+
 # Register exception handlers
 app.add_exception_handler(HTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
@@ -68,6 +72,8 @@ for r in routers_list:
     app.include_router(r)
 
 
+
 @app.get("/sentry-test")
 def sentry_test():
     division_by_zero = 1 / 0
+

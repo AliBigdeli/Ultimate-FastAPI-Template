@@ -9,3 +9,4 @@ pyjwt
 fastapi-cache2
 fastapi-mail[httpx]
 sentry-sdk[fastapi]
+babel
